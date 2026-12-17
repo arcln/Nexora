@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#060913">
+  <title>Nexora | در حال به‌روزرسانی</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box} 
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;overflow:hidden;background:#060913;color:#f8fafc;font-family:'Vazirmatn',system-ui,sans-serif}
+    body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(circle at 15% 15%,rgba(56,189,248,.14),transparent 38%),radial-gradient(circle at 85% 20%,rgba(129,140,248,.16),transparent 42%),radial-gradient(circle at 50% 90%,rgba(52,211,153,.08),transparent 42%),linear-gradient(rgba(148,163,184,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.035) 1px,transparent 1px);background-size:auto,auto,auto,44px 44px,44px 44px}
+    .card{position:relative;width:min(100%,620px);padding:clamp(30px,7vw,58px) 26px;text-align:center;border:1px solid rgba(148,163,184,.17);border-radius:28px;background:rgba(13,19,38,.78);backdrop-filter:blur(16px);box-shadow:0 24px 90px rgba(0,0,0,.35)}
+    .logo{display:inline-flex;align-items:center;gap:10px;margin-bottom:32px;font-size:23px;font-weight:900;letter-spacing:.5px}.logo-mark{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;color:#06101b;background:linear-gradient(135deg,#38bdf8,#818cf8);box-shadow:0 0 28px rgba(56,189,248,.28)}
+    .orbit{width:94px;height:94px;margin:0 auto 27px;display:grid;place-items:center;border:1px solid rgba(56,189,248,.28);border-radius:50%;box-shadow:0 0 45px rgba(56,189,248,.12),inset 0 0 28px rgba(129,140,248,.08);position:relative}
+    .orbit:before{content:"";position:absolute;inset:-7px;border:2px solid transparent;border-top-color:#38bdf8;border-left-color:#818cf8;border-radius:50%;animation:spin 3s linear infinite}
+    .orbit svg{width:40px;height:40px;stroke:#7dd3fc;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    h1{font-size:clamp(25px,5vw,36px);line-height:1.6;margin:0 0 12px;font-weight:800}h1 span{color:#38bdf8}
+    p{margin:0 auto;color:#aab6cc;font-size:15px;line-height:2.2;max-width:440px}
+    .status{display:inline-flex;align-items:center;gap:9px;margin-top:30px;padding:9px 16px;border:1px solid rgba(56,189,248,.2);border-radius:999px;background:rgba(56,189,248,.07);color:#bae6fd;font-size:13px}
+    .dot{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 12px #34d399;animation:pulse 1.5s ease-in-out infinite}
+    .footer{margin-top:34px;color:#64748b;font-size:12px;letter-spacing:.4px}
+    @keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{opacity:.35;transform:scale(.8)}}
+    @media(prefers-reduced-motion:reduce){*,*:before{animation:none!important}}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="logo"><span class="logo-mark">N</span><span>NEXORA</span></div>
+    <div class="orbit" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.64 5.64l2.12 2.12m8.48 8.48 2.12 2.12m0-12.72-2.12 2.12m-8.48 8.48-2.12 2.12"/><circle cx="12" cy="12" r="4"/><path d="m10.5 12 1 1 2-2"/></svg></div>
+    <h1>سایت <span>Nexora</span><br>در حال به‌روزرسانی است</h1>
+    <p>در حال انجام تغییرات و اضافه‌کردن امکانات جدید هستیم. به‌زودی با تجربه‌ای بهتر برمی‌گردیم.</p>
+    <div class="status"><span class="dot"></span> عملیات به‌روزرسانی در حال انجام است</div>
+    <div class="footer">© NEXORA — توسعه، طراحی و راهکارهای دیجیتال</div>
+  </main>
+</body>
+</html>
