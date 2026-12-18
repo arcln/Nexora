@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>پنل پشتیبانی | Nexora</title>
+
+<style>
+:root{color-scheme:dark;--bg:#080d1b;--panel:#111a30;--panel2:#172440;--line:#263653;--text:#eef4ff;--muted:#9aabc5;--blue:#168bd5;--violet:#5749e8;--green:#43d6a0;--red:#ff8290}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#142b4b 0,transparent 36%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+button,input,textarea{font:inherit}button{cursor:pointer;border:0}.wrap{max-width:1100px;margin:auto;padding:22px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}.brand{font-size:20px;font-weight:800}.brand span{color:#7ea7ff}.sub{color:var(--muted);font-size:12px;margin-top:6px}.card{background:rgba(17,26,48,.94);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 18px 50px #0005}.login{max-width:430px;margin:9vh auto}.field{display:block;width:100%;margin:10px 0 15px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#080f20;color:var(--text);outline:none}.field:focus{border-color:#5599ff}.btn{padding:12px 18px;border-radius:12px;background:linear-gradient(110deg,var(--blue),var(--violet));color:white;font-weight:700}.btn:disabled{opacity:.55;cursor:not-allowed}.ghost{background:#202d48;color:#dce8ff;padding:10px 14px;border-radius:11px}.layout{display:grid;grid-template-columns:340px 1fr;gap:16px}.list{min-height:65vh}.listhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.conversation{width:100%;text-align:right;background:#0d1629;border:1px solid transparent;color:var(--text);padding:14px;border-radius:13px;margin:6px 0}.conversation.active{border-color:#428fe8;background:#172746}.conversation small{display:block;color:var(--muted);margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chat{min-height:65vh;display:flex;flex-direction:column}.chathead{padding-bottom:14px;border-bottom:1px solid var(--line);font-weight:700}.messages{flex:1;overflow:auto;max-height:52vh;padding:14px 2px}.msg{max-width:85%;padding:12px 14px;border-radius:15px;margin:10px 0;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}.customer{background:#202e49;border:1px solid #334767;margin-left:auto}.admin{background:#123d4a;border:1px solid #1d766c;margin-right:auto}.meta{font-size:10px;color:#a8b7ce;margin-top:5px}.reply{display:flex;gap:9px;align-items:end;border-top:1px solid var(--line);padding-top:14px}.reply textarea{flex:1;resize:vertical;min-height:52px;max-height:150px;margin:0}.status{color:var(--muted);font-size:12px;min-height:22px;margin-top:10px}.empty{color:var(--muted);text-align:center;padding:50px 10px}.hidden{display:none!important}.toolbar{display:flex;gap:8px;align-items:center}.notice{font-size:12px;line-height:1.9;color:#b9c9e3;background:#111f38;border:1px solid #2a4268;padding:12px;border-radius:12px;margin-top:14px}
+@media(max-width:760px){.wrap{padding:13px}.layout{grid-template-columns:1fr}.list{min-height:auto}.chat{min-height:55vh}.messages{max-height:42vh}.top{align-items:flex-start}.brand{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div><div class="brand"><span>Nexora</span> | پنل پشتیبانی</div><div class="sub">مدیریت پیام‌های مشتریان</div></div><button id="logout" class="ghost hidden">خروج از حساب</button></header>
+<section id="loginBox" class="card login">
+<h2 style="margin-top:0">ورود مدیر</h2>
+<p class="sub">رمز مدیریت را وارد کنید.</p>
+<form id="loginForm">
+<label>رمز عبور<input id="password" class="field" type="password" autocomplete="current-password" required placeholder="رمز پنل"></label>
+<button class="btn" style="width:100%" type="submit">ورود به پنل</button>
+</form>
+<div id="loginStatus" class="status"></div>
+<div class="notice">ورود از طریق تابع سمت سرور Supabase بررسی می‌شود. رمز در این فایل ذخیره نشده است.</div>
+</section>
+<section id="app" class="layout hidden">
+<aside class="card list">
+<div class="listhead"><strong>گفت‌وگوها</strong><button id="refresh" class="ghost">به‌روزرسانی</button></div>
+<div id="conversationList"><div class="empty">در حال دریافت پیام‌ها...</div></div>
+<div id="listStatus" class="status"></div>
+</aside>
+<main class="card chat">
+<div class="chathead" id="chatTitle">یک گفت‌وگو را انتخاب کنید</div>
+<div id="messages" class="messages"><div class="empty">پیام‌های هر مشتری اینجا نمایش داده می‌شود.</div></div>
+<form id="replyForm" class="reply hidden">
+<textarea id="replyText" class="field" required maxlength="4000" placeholder="پاسخ خود را بنویسید..."></textarea>
+<button id="sendReply" class="btn" type="submit">ارسال پاسخ</button>
+</form>
+<div id="chatStatus" class="status"></div>
+</main>
+</section>
+</div>
+<script>
+(() => {
+  const SUPABASE_URL = 'https://obxynrnuhenglkwycbpf.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_xlZbnWnAkbRNOufjY8_BFw_H6vl1-EH';
+  const FUNCTION_URL = SUPABASE_URL + '/functions/v1/smooth-worker';
+  const $ = id => document.getElementById(id);
+  let adminPassword = '';
+  let selectedConversation = null;
+  let refreshTimer = null;
+
+  function status(id, text, bad=false){ const el=$(id); el.textContent=text; el.style.color=bad?'#ff9aa5':'#9aabc5'; }
+  function showApp(){
+    $('loginBox').classList.add('hidden'); $('app').classList.remove('hidden'); $('logout').classList.remove('hidden');
+    status('listStatus','به پنل پشتیبانی وارد شدید.');
+    loadConversations();
+    if(refreshTimer) clearInterval(refreshTimer);
+    refreshTimer=setInterval(loadConversations,15000);
+  }
+  function showLogin(){
+    $('app').classList.add('hidden'); $('loginBox').classList.remove('hidden'); $('logout').classList.add('hidden');
+    if(refreshTimer) clearInterval(refreshTimer);
+    adminPassword=''; selectedConversation=null; $('password').value='';
+  }
+  function formatDate(s){ try{return new Date(s).toLocaleString('fa-IR')}catch{return s||''} }
+
+  async function api(action, extra={}){
+    const response = await fetch(FUNCTION_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_PUBLISHABLE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_PUBLISHABLE_KEY
+      },
+      body: JSON.stringify({ password: adminPassword, action, ...extra })
+    });
+    let result;
+    try { result = await response.json(); }
+    catch { throw new Error('پاسخ سرور قابل خواندن نیست. تنظیمات تابع را بررسی کنید.'); }
+    if(!response.ok) throw new Error(result.error || ('خطای سرور: ' + response.status));
+    return result;
+  }
+
+  $('loginForm').addEventListener('submit', async e=>{
+    e.preventDefault();
+    const btn=e.submitter; btn.disabled=true; status('loginStatus','در حال بررسی رمز...');
+    adminPassword=$('password').value;
+    try {
+      await api('list');
+      status('loginStatus','ورود موفق.');
+      showApp();
+    } catch(err) {
+      adminPassword='';
+      status('loginStatus','ورود ناموفق: '+err.message,true);
+    } finally { btn.disabled=false; }
+  });
+
+  $('logout').addEventListener('click',showLogin);
+  $('refresh').addEventListener('click',loadConversations);
+
+  async function loadConversations(){
+    try {
+      const result=await api('list');
+      const data=result.data||[];
+      const map=new Map();
+      data.forEach(m=>{
+        const key=m.conversation_id;
+        if(!map.has(key)) map.set(key,{id:key,name:m.customer_name||'مشتری',last:m.message,date:m.created_at,count:0});
+        const c=map.get(key); c.count++;
+        if(m.customer_name)c.name=m.customer_name;
+      });
+      const rows=[...map.values()].sort((a,b)=>new Date(b.date)-new Date(a.date));
+      $('conversationList').innerHTML='';
+      if(!rows.length){$('conversationList').innerHTML='<div class="empty">هنوز پیامی ثبت نشده است.</div>';status('listStatus','');return;}
+      rows.forEach(c=>{
+        const b=document.createElement('button');
+        b.className='conversation'+(selectedConversation===c.id?' active':'');
+        const strong=document.createElement('strong'); strong.textContent=c.name;
+        const small=document.createElement('small'); small.textContent=c.last;
+        const meta=document.createElement('small'); meta.textContent=c.count+' پیام · '+formatDate(c.date);
+        b.append(strong,small,meta);
+        b.addEventListener('click',()=>openConversation(c.id,c.name));
+        $('conversationList').appendChild(b);
+      });
+      status('listStatus','');
+      if(selectedConversation) await loadMessages(selectedConversation);
+    } catch(err) {
+      $('conversationList').innerHTML='<div class="empty">دریافت پیام‌ها ناموفق بود.</div>';
+      status('listStatus',err.message,true);
+    }
+  }
+
+  async function openConversation(id,name){
+    selectedConversation=id;
+    $('chatTitle').textContent='گفت‌وگو با '+name;
+    $('replyForm').classList.remove('hidden');
+    await loadConversations();
+    await loadMessages(id);
+  }
+
+  async function loadMessages(id){
+    try {
+      const result=await api('messages',{conversation_id:id});
+      $('messages').innerHTML='';
+      (result.data||[]).forEach(m=>{
+        const box=document.createElement('div'); box.className='msg '+(m.sender==='admin'?'admin':'customer');
+        const body=document.createElement('div'); body.textContent=m.message;
+        const meta=document.createElement('div'); meta.className='meta';
+        meta.textContent=(m.sender==='admin'?'پاسخ پشتیبانی':'پیام مشتری')+' · '+formatDate(m.created_at);
+        box.append(body,meta); $('messages').appendChild(box);
+      });
+      $('messages').scrollTop=$('messages').scrollHeight;
+      status('chatStatus','');
+    } catch(err) { status('chatStatus','خطا در دریافت پیام‌ها: '+err.message,true); }
+  }
+
+  $('replyForm').addEventListener('submit',async e=>{
+    e.preventDefault(); if(!selectedConversation)return;
+    const message=$('replyText').value.trim(); if(!message)return;
+    $('sendReply').disabled=true; status('chatStatus','در حال ارسال پاسخ...');
+    try {
+      await api('reply',{conversation_id:selectedConversation,message});
+      $('replyText').value=''; status('chatStatus','پاسخ ثبت شد.');
+      await loadMessages(selectedConversation); await loadConversations();
+    } catch(err) { status('chatStatus','ارسال پاسخ ناموفق: '+err.message,true); }
+    finally { $('sendReply').disabled=false; }
+  });
+})();
+</script>
+</body>
+</html>
